@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackVault | App Player</title>
+    <link rel="icon" href="./assets/logo.png">
+    <link rel="stylesheet" href="./css/app-shell.css">
+</head>
+
+<body class="app-shell-body" onload="iniciarAppShell()">
+    <div class="app-shell-main">
+        <iframe id="frame_app" class="frame-app" src="./interacao.html" title="TrackVault"></iframe>
+    </div>
+
+    <div class="player-fixo">
+        <div class="player-info">
+            <img id="player_capa" src="./assets/logo.png" alt="Capa da track">
+            <div class="player-textos">
+                <p id="player_titulo">Nenhuma track tocando</p>
+                <p id="player_produtor">Escolha uma track para começar</p>
+            </div>
+        </div>
+
+        <div class="player-centro">
+            <div class="player-botoes">
+                <button onclick="tocarAnterior()">⏮</button>
+                <button id="botao_play_pause" onclick="alternarPlayPause()">▶</button>
+                <button onclick="tocarProxima()">⏭</button>
+            </div>
+
+            <div class="player-progresso-linha">
+                <span id="tempo_atual">00:00</span>
+                <input id="barra_progresso" type="range" min="0" max="100" value="0" oninput="buscarProgresso(this.value)">
+                <span id="tempo_total">00:00</span>
+            </div>
+        </div>
+
+        <div class="player-volume">
+            <span>🔊</span>
+            <input id="barra_volume" type="range" min="0" max="100" value="70" oninput="ajustarVolume(this.value)">
+            <p id="texto_fila">Fila: 0</p>
+        </div>
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <script src="./js/app-shell.js"></script>
+</body>
+
+</html>
