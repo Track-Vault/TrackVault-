@@ -59,8 +59,7 @@ Repetição: while e incremento de variáveis, como i++
 Vetores: criação e utilização de arrays
 Métodos de texto: .length, .includes(), .startsWith(), .endsWith(), .toLowerCase(), .toUpperCase() e .replaceAll().
 
-Restrições HTML -
- Não utilizar o laço for, pois ainda não foi estudado
+Restrições HTML 
  Não utilizar document.getElementById() 
  Não introduzir const, funções de seta (=>), fetch(), async/await, Promises, addEventListener() ou querySelector() sem explicar a necessidade e solicitar autorização.
  Caso a integração com a API exija algum recurso não listado, explicar como funciona e por que é necessário antes de utilizá-lo.
