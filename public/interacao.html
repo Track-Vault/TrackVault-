@@ -9,6 +9,7 @@
     <link rel="icon" href="./assets/logo.png">
     <link rel="stylesheet" href="./css/interacao.css">
     <script src="./js/sessao.js"></script>
+    <script src="./js/playerBridge.js"></script>
 </head>
 
 <!-- Usa o mesmo mecanismo de sessão do projeto para proteger a página -->
@@ -57,6 +58,7 @@
                     </div>
 
                     <button class="botao-adicionar-track" onclick="adicionarTrack()">Adicionar</button> <!-- aqui está o botão para enviar o cadastro da track -->
+                    <button class="botao-tocar-vertente" onclick="tocarVertenteSelecionada()">Tocar vertente</button>
                 </div>
 
                 <p id="mensagem_tracks" class="mensagem-tracks"></p> <!-- aqui exibimos mensagens de retorno da listagem/cadastro -->
@@ -71,6 +73,8 @@
     </div>
 
     <script>
+        let listaTracksUsuario = [];
+
         function iniciarMinhasTracks() { // aqui inicializamos a carga das vertentes e das tracks do usuário
             carregarVertentes(); // aqui buscamos as vertentes para preencher o select
             carregarMinhasTracks(); // aqui buscamos as tracks do usuário para montar os cards
@@ -111,25 +115,30 @@
                 .then(function (resposta) { // aqui tratamos a resposta da API de tracks
                 if (resposta.ok) { // aqui verificamos se a rota retornou sucesso
                     resposta.json().then(function (lista) { // aqui transformamos o retorno em JSON
+                        listaTracksUsuario = lista || [];
                         let htmlLista = ""; // aqui iniciamos o HTML que irá montar os cards
                         let i = 0; // aqui iniciamos o índice do while
 
-                        if (lista.length == 0) { // aqui tratamos o caso em que o usuário ainda não cadastrou tracks
+                        if (listaTracksUsuario.length == 0) { // aqui tratamos o caso em que o usuário ainda não cadastrou tracks
                             lista_minhas_tracks.innerHTML = "<p class=\"mensagem-vazia\">Você ainda não cadastrou tracks.</p>"; // aqui mostramos mensagem de lista vazia
                             return; // aqui encerramos para não tentar montar cards inexistentes
                         }
 
-                        while (i < lista.length) { // aqui percorremos cada track da lista sem usar for
-                            let linkTrack = String(lista[i].link); // aqui pegamos o link da track atual
-                            let idVideo = linkTrack.replaceAll("https://www.youtube.com/watch?v=", ""); // aqui extraímos o ID do vídeo para montar a miniatura
+                        while (i < listaTracksUsuario.length) { // aqui percorremos cada track da lista sem usar for
+                            let linkTrack = String(listaTracksUsuario[i].link); // aqui pegamos o link da track atual
+                            let idVideo = extrairIdVideoYouTube(linkTrack); // aqui extraímos o ID do vídeo para montar a miniatura
+                            let thumbTrack = idVideo ? "https://img.youtube.com/vi/" + limparTexto(idVideo) + "/hqdefault.jpg" : "./assets/logo.png";
 
                             htmlLista = htmlLista + "<div class=\"card-minha-track\">" + // aqui abrimos o card da track
-                                "<div class=\"capa-minha-track\"><img src=\"https://img.youtube.com/vi/" + limparTexto(idVideo) + "/hqdefault.jpg\" alt=\"Capa da track\"></div>" + // aqui renderizamos a miniatura do YouTube
+                                "<div class=\"capa-minha-track\"><img src=\"" + thumbTrack + "\" alt=\"Capa da track\"></div>" + // aqui renderizamos a miniatura do YouTube
                                 "<div class=\"conteudo-minha-track\">" + // aqui abrimos a área de texto do card
-                                "<h2>" + limparTexto(lista[i].nome_track) + "</h2>" + // aqui mostramos o nome da track
-                                "<p>Produtor: " + limparTexto(lista[i].nome_produtor) + "</p>" + // aqui mostramos o produtor da track
-                                "<p>Vertente: " + limparTexto(lista[i].nome_vertente) + "</p>" + // aqui mostramos a vertente da track
-                                "<a href=\"" + limparTexto(linkTrack) + "\" target=\"_blank\" onclick=\"registrarAcesso(" + Number(lista[i].id_track) + ")\">OUVIR</a>" + // aqui mostramos o link OUVIR e registramos o acesso
+                                "<h2>" + limparTexto(listaTracksUsuario[i].nome_track) + "</h2>" + // aqui mostramos o nome da track
+                                "<p>Produtor: " + limparTexto(listaTracksUsuario[i].nome_produtor) + "</p>" + // aqui mostramos o produtor da track
+                                "<p>Vertente: " + limparTexto(listaTracksUsuario[i].nome_vertente) + "</p>" + // aqui mostramos a vertente da track
+                                "<div class=\"acoes-card-track\">" +
+                                "<button onclick=\"ouvirTrackDoCard(" + i + ")\">OUVIR</button>" +
+                                "<button class=\"botao-secundario\" onclick=\"adicionarTrackDoCardNaFila(" + i + ")\">+ Fila</button>" +
+                                "</div>" +
                                 "</div>" + // aqui fechamos o conteúdo textual do card
                                 "</div>"; // aqui fechamos o card completo
 
@@ -163,8 +172,8 @@
                 return; // aqui bloqueamos o envio com nome inválido
             }
 
-            if (!linkTrack.startsWith("https://www.youtube.com/watch?v=")) { // aqui validamos se o link começa com o padrão exigido
-                alert("O link deve começar com https://www.youtube.com/watch?v="); // aqui avisamos o formato correto do link
+            if (extrairIdVideoYouTube(linkTrack) == "") { // aqui validamos se o link é um youtube.com/watch?v= ou youtu.be válido
+                alert("Informe um link válido do YouTube (watch?v= ou youtu.be)."); // aqui avisamos o formato correto do link
                 return; // aqui bloqueamos o envio com link inválido
             }
 
@@ -213,6 +222,52 @@
                 headers: { "Content-Type": "application/json" }, // aqui informamos corpo JSON
                 body: JSON.stringify({ idUsuarioServer: idUsuario }) // aqui enviamos o id do usuário que clicou
             });
+        }
+
+        function ouvirTrackDoCard(indice) {
+            let track = listaTracksUsuario[indice];
+
+            if (!track) {
+                return;
+            }
+
+            tocarTrackNoPlayer(track);
+        }
+
+        function adicionarTrackDoCardNaFila(indice) {
+            let track = listaTracksUsuario[indice];
+
+            if (!track) {
+                return;
+            }
+
+            adicionarTrackNaFila(track);
+        }
+
+        function tocarVertenteSelecionada() {
+            let idVertenteSelecionada = Number(select_vertente.value);
+
+            if (idVertenteSelecionada <= 0) {
+                alert("Selecione uma vertente para montar a fila.");
+                return;
+            }
+
+            let filaVertente = [];
+            let i = 0;
+
+            while (i < listaTracksUsuario.length) {
+                if (Number(listaTracksUsuario[i].id_vertente) == idVertenteSelecionada) {
+                    filaVertente.push(listaTracksUsuario[i]);
+                }
+                i++;
+            }
+
+            if (filaVertente.length == 0) {
+                alert("Você ainda não tem tracks dessa vertente.");
+                return;
+            }
+
+            tocarListaNoPlayer(filaVertente, 0);
         }
 
         function limparTexto(texto) { // aqui criamos uma função simples para evitar quebrar o HTML dos cards

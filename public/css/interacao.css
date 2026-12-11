@@ -146,6 +146,21 @@ body.pagina-interacao {
     box-shadow: 0 0 14px rgba(112, 57, 255, 0.45); /* aqui adicionamos brilho roxo ao passar o mouse */
 }
 
+.botao-tocar-vertente {
+    min-height: 42px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    background: rgba(13, 18, 36, 0.8);
+    color: #eaf0ff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-tocar-vertente:hover {
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.32);
+}
+
 .mensagem-tracks { /* aqui estilizamos a linha de mensagens da área Minhas Tracks */
     color: #ffb0b0; /* aqui usamos cor de alerta para mensagens de erro */
     min-height: 18px; /* aqui reservamos altura para não pular layout */
@@ -194,17 +209,26 @@ body.pagina-interacao {
     font-size: 13px; /* aqui definimos tamanho menor para os detalhes */
 }
 
-.conteudo-minha-track a { /* aqui estilizamos o link OUVIR dentro do card */
-    margin-top: 4px; /* aqui criamos um pequeno espaço antes do link */
-    text-decoration: none; /* aqui removemos sublinhado do link */
-    color: #ffffff; /* aqui definimos cor do texto do link */
-    background: linear-gradient(90deg, #7A2CFF 0%, #00E5FF 100%); /* aqui aplicamos gradiente roxo/ciano no botão link */
+.acoes-card-track {
+    margin-top: 4px;
+    display: flex;
+    gap: 8px;
+}
+
+.acoes-card-track button {
+    flex: 1;
+    color: #ffffff;
+    background: linear-gradient(90deg, #7A2CFF 0%, #00E5FF 100%);
     border-radius: 8px; /* aqui arredondamos o botão link */
     min-height: 34px; /* aqui definimos a altura do link OUVIR */
-    display: inline-flex; /* aqui centralizamos o texto dentro do link */
-    align-items: center; /* aqui alinhamos verticalmente o texto */
-    justify-content: center; /* aqui alinhamos horizontalmente o texto */
+    border: none;
+    cursor: pointer;
     font-weight: 700; /* aqui destacamos o texto OUVIR */
+}
+
+.acoes-card-track button.botao-secundario {
+    background: rgba(13, 18, 36, 0.9);
+    border: 1px solid rgba(130, 90, 255, 0.6);
 }
 
 .mensagem-vazia { /* aqui estilizamos as mensagens quando não há tracks cadastradas */
