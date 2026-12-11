@@ -25,6 +25,10 @@ body {
     overflow-x: hidden;
 }
 
+body.com-player-home {
+    padding-bottom: 98px;
+}
+
 /* CAMADA EXTRA DE FUNDO COM ::before */
 body::before {
     content: "";
@@ -499,10 +503,91 @@ body::before {
 .secao-ouca-agora .card-vertente { /* aqui ajustamos a altura dos cards da seção OUÇA AGORA para caber o link */
     height: auto; /* aqui removemos a altura fixa para não cortar o botão OUVIR */
     min-height: 276px; /* aqui mantemos um tamanho mínimo parecido com os outros cards */
+    position: relative;
+    cursor: pointer;
 }
 
 .secao-ouca-agora .capa-vertente { /* aqui ajustamos a altura da miniatura na seção OUÇA AGORA */
     height: 170px; /* aqui está a altura da capa para equilibrar imagem + título + link */
+    position: relative;
+}
+
+.secao-ouca-agora .card-vertente:focus-visible,
+.secao-ouca-agora .card-vertente:focus-within {
+    outline: 2px solid #00e5ff;
+    outline-offset: 2px;
+}
+
+.botao-play-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 229, 255, 0.75);
+    background: rgba(7, 13, 31, 0.84);
+    color: #eaffff;
+    font-size: 24px;
+    cursor: pointer;
+    opacity: 0;
+    transition: .2s;
+}
+
+.secao-ouca-agora .card-vertente:hover .botao-play-card,
+.secao-ouca-agora .card-vertente:focus-within .botao-play-card {
+    opacity: 1;
+}
+
+.equalizador {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: none;
+    align-items: flex-end;
+    gap: 3px;
+    width: 18px;
+    height: 16px;
+}
+
+.equalizador span {
+    width: 4px;
+    border-radius: 999px;
+    background: #00e5ff;
+    animation: eqPulse 0.9s infinite ease-in-out;
+}
+
+.equalizador span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.equalizador span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.equalizador span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes eqPulse {
+    0%,
+    100% {
+        height: 5px;
+    }
+
+    50% {
+        height: 15px;
+    }
+}
+
+.secao-ouca-agora .card-vertente.tocando {
+    border-color: rgba(0, 229, 255, 0.9);
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.35), 0 0 18px rgba(0, 229, 255, 0.22);
+}
+
+.secao-ouca-agora .card-vertente.tocando .equalizador {
+    display: flex;
 }
 
 .ouca-agora-link { /* aqui criamos o estilo do link OUVIR */
@@ -520,6 +605,114 @@ body::before {
     font-weight: 700; /* aqui destacamos o texto do botão */
     letter-spacing: 1px; /* aqui aumentamos o espaçamento para dar estilo de ação */
     transition: .25s; /* aqui suavizamos a transição do hover */
+}
+
+.home-mini-player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: none;
+    grid-template-columns: 1.4fr 2fr 1fr;
+    gap: 12px;
+    align-items: center;
+    border-top: 1px solid rgba(130, 90, 255, 0.55);
+    background: linear-gradient(120deg, rgba(9, 14, 33, 0.96), rgba(9, 13, 28, 0.96));
+    padding: 10px 14px;
+}
+
+.home-mini-player.ativo {
+    display: grid;
+}
+
+.home-player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+#home_player_capa {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+}
+
+#home_player_titulo {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#home_player_produtor {
+    color: #a9b6d6;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.home-player-centro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.home-player-controles {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.home-player-controles button {
+    min-width: 40px;
+    min-height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(112, 125, 184, 0.45);
+    background: rgba(13, 18, 36, 0.9);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.home-player-controles button:focus-visible,
+.botao-play-card:focus-visible,
+.ouca-agora-link:focus-visible,
+#home_barra_progresso:focus-visible,
+#home_barra_volume:focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 2px;
+}
+
+.home-player-progresso {
+    display: grid;
+    grid-template-columns: 48px 1fr 48px;
+    gap: 8px;
+    align-items: center;
+}
+
+.home-player-progresso span {
+    color: #c8d3f1;
+    font-size: 12px;
+}
+
+#home_barra_progresso,
+#home_barra_volume {
+    width: 100%;
+    accent-color: #00e5ff;
+}
+
+.home-player-volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#home_youtube_player {
+    width: 0;
+    height: 0;
+    overflow: hidden;
 }
 
 .ouca-agora-link:hover { /* aqui aplicamos o efeito ao passar o mouse no botão OUVIR */
@@ -813,6 +1006,19 @@ body::before {
 
     .grade-vertentes {
         grid-template-columns: 1fr;
+    }
+
+    .botao-play-card {
+        opacity: 1;
+    }
+
+    .home-mini-player {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    body.com-player-home {
+        padding-bottom: 170px;
     }
 
     .espaco-sobre { /* Seção institucional intermediária em celular */
